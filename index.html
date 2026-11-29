@@ -1,34 +1,63 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>AI Academy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Academy V2</title>
     <style>
         body {
             background: #101827;
             color: white;
             font-family: Arial, sans-serif;
             text-align: center;
-            padding: 80px 20px;
+            padding: 60px 20px;
         }
         h1 {
             color: #FFCB9A;
         }
+        .card {
+            background: #202C40;
+            max-width: 400px;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 16px;
+        }
+        .progress {
+            background: #35435A;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .bar {
+            background: #FFCB9A;
+            width: 46.67%;
+            height: 100%;
+        }
         button {
             background: #FFCB9A;
             border: none;
-            padding: 15px 30px;
+            padding: 15px 25px;
             border-radius: 10px;
             cursor: pointer;
+            margin-top: 20px;
         }
     </style>
 </head>
 <body>
     <h1>AI ACADEMY</h1>
     <p>My journey to becoming an AI Developer</p>
-    <button onclick="alert('Hello, Developer!')">
-        Start learning
-    </button>
+
+    <div class="card">
+        <h2>Моё обучение</h2>
+        <p>14 из 30 уроков завершено</p>
+        <div class="progress">
+            <div class="bar"></div>
+        </div>
+        <p>Прогресс: 47%</p>
+        <button onclick="alert('Урок 15 — Git и GitHub')">
+            Продолжить обучение
+        </button>
+    </div>
 </body>
 </html>
