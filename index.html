@@ -4,49 +4,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI ACADEMY — Future Founder</title>
+    <title>AI Academy — Future Founder</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background: #101827;
             color: white;
             font-family: Arial, sans-serif;
+            padding: 30px 15px;
             text-align: center;
-            padding: 60px 20px;
         }
+
         h1 {
             color: #FFCB9A;
         }
+
         .card {
+            max-width: 550px;
+            margin: 25px auto;
             background: #202C40;
-            max-width: 400px;
-            margin: 30px auto;
+            border-radius: 18px;
             padding: 25px;
-            border-radius: 16px;
         }
+
         .progress {
             background: #35435A;
             height: 12px;
             border-radius: 10px;
             overflow: hidden;
         }
+
         .bar {
             background: #FFCB9A;
             width: 46.67%;
             height: 100%;
         }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            background: #101827;
+            color: white;
+            border: 1px solid #46536A;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
         button {
+            width: 100%;
             background: #FFCB9A;
+            color: #101827;
             border: none;
-            padding: 15px 25px;
+            padding: 15px;
             border-radius: 10px;
             cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        #answer {
             margin-top: 20px;
+            text-align: left;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .subtitle {
+            color: #AAB6CA;
+            font-size: 14px;
         }
     </style>
 </head>
 <body>
+
     <h1>AI ACADEMY</h1>
-    <p>My journey to becoming an AI Developer</p>
+    <p>Future Developer & Founder</p>
 
     <div class="card">
         <h2>Моё обучение</h2>
@@ -55,9 +91,47 @@
             <div class="bar"></div>
         </div>
         <p>Прогресс: 47%</p>
-        <button onclick="alert('Урок 15 — Git и GitHub')">
-            Продолжить обучение
-        </button>
     </div>
+
+    <div class="card">
+        <h2>AI Assistant</h2>
+        <p class="subtitle">
+            Учебный прототип — Demo Mode
+        </p>
+
+        <textarea
+            id="question"
+            placeholder="Напиши свой вопрос..."
+        ></textarea>
+
+        <button onclick="askAI()">
+            Отправить вопрос
+        </button>
+
+        <div id="answer"></div>
+    </div>
+
+    <script>
+        function askAI() {
+            const question = document
+                .getElementById("question")
+                .value.trim();
+
+            const answer = document
+                .getElementById("answer");
+
+            if (!question) {
+                answer.textContent =
+                    "Пожалуйста, напиши вопрос.";
+                return;
+            }
+
+            answer.textContent =
+                "Твой вопрос: " + question +
+                "\n\nЭто демонстрационный ответ. " +
+                "Настоящий AI API подключим позже.";
+        }
+    </script>
+
 </body>
 </html>
