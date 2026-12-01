@@ -2,136 +2,523 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Academy — Future Founder</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        body {
-            background: #101827;
-            color: white;
-            font-family: Arial, sans-serif;
-            padding: 30px 15px;
-            text-align: center;
-        }
+  <title>AI ACADEMY PRO</title>
 
-        h1 {
-            color: #FFCB9A;
-        }
+  <style>
+    :root {
+      --bg: #101827;
+      --card: #202C40;
+      --accent: #FFCB9A;
+      --text: #F1F5F9;
+      --muted: #AEBBCC;
+      --green: #86E0AF;
+      --border: #354359;
+    }
 
-        .card {
-            max-width: 550px;
-            margin: 25px auto;
-            background: #202C40;
-            border-radius: 18px;
-            padding: 25px;
-        }
+    * {
+      box-sizing: border-box;
+    }
 
-        .progress {
-            background: #35435A;
-            height: 12px;
-            border-radius: 10px;
-            overflow: hidden;
-        }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
 
-        .bar {
-            background: #FFCB9A;
-            width: 46.67%;
-            height: 100%;
-        }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 28px 24px;
+    }
 
-        textarea {
-            width: 100%;
-            min-height: 100px;
-            padding: 15px;
-            background: #101827;
-            color: white;
-            border: 1px solid #46536A;
-            border-radius: 10px;
-            font-size: 16px;
-        }
+    /* HEADER */
 
-        button {
-            width: 100%;
-            background: #FFCB9A;
-            color: #101827;
-            border: none;
-            padding: 15px;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 15px;
-            font-weight: bold;
-        }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
 
-        #answer {
-            margin-top: 20px;
-            text-align: left;
-            line-height: 1.6;
-            white-space: pre-wrap;
-        }
+    .logo, .icon {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 14px;
+      font-size: 24px;
+    }
 
-        .subtitle {
-            color: #AAB6CA;
-            font-size: 14px;
-        }
-    </style>
+    .logo {
+      width: 52px;
+      height: 52px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 800;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(20px, 4vw, 29px);
+      color: var(--accent);
+      letter-spacing: 1px;
+      line-height: 1.25;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .intro {
+      margin: 36px 0 24px;
+    }
+
+    .intro h2 {
+      font-size: clamp(26px, 5vw, 36px);
+      margin-bottom: 5px;
+    }
+
+    /* DASHBOARD CARDS */
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px #00000018;
+    }
+
+    .stat {
+      transition: transform .22s ease, border-color .22s ease;
+    }
+
+    .icon {
+      width: 44px;
+      height: 44px;
+      background: #FFCB9A18;
+      margin-bottom: 16px;
+    }
+
+    .stat h3 {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .value {
+      font-size: clamp(23px, 2.5vw, 32px);
+      font-weight: 750;
+      color: var(--accent);
+      margin: 5px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .completed {
+      color: var(--green);
+    }
+
+    /* PROGRESS BAR */
+
+    .progress-card, .assistant {
+      margin-top: 20px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading h2 {
+      font-size: 21px;
+    }
+
+    .percent {
+      font-size: 25px;
+      color: var(--accent);
+      font-weight: 750;
+    }
+
+    .progress-track {
+      height: 14px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #E9A76D, var(--accent));
+      animation: grow 1s ease-out both;
+      transform-origin: left;
+    }
+
+    @keyframes grow {
+      from {
+        transform: scaleX(0);
+      }
+
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    /* AI ASSISTANT */
+
+    .demo {
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 12px;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-weight: 600;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      padding: 15px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #495A72;
+      border-radius: 12px;
+      font: inherit;
+      transition: border-color .2s ease;
+    }
+
+    textarea::placeholder {
+      color: #AEBBCC;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* BUTTON */
+
+    button {
+      margin-top: 16px;
+      padding: 13px 22px;
+      min-height: 46px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--bg);
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .2s ease,
+                  background .2s ease,
+                  box-shadow .2s ease;
+    }
+
+    @media (hover: hover) {
+      button:hover {
+        transform: translateY(-2px);
+        background: #FFDCBA;
+        box-shadow: 0 6px 20px #FFCB9A30;
+      }
+
+      .stat:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent);
+      }
+    }
+
+    button:active {
+      transform: scale(.97);
+    }
+
+    /* AI ANSWER */
+
+    #answer {
+      margin-top: 18px;
+      padding: 18px;
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    #answer:empty {
+      display: none;
+    }
+
+    /* FOOTER */
+
+    footer {
+      padding: 30px 0 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* TABLET */
+
+    @media (max-width: 950px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 20px 14px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .intro {
+        margin-top: 24px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+
+    /* ACCESSIBILITY */
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+  </style>
 </head>
+
 <body>
 
-    <h1>AI ACADEMY</h1>
-    <p>Future Developer & Founder</p>
+  <div class="container">
 
-    <div class="card">
-        <h2>Моё обучение</h2>
-        <p>14 из 30 уроков завершено</p>
-        <div class="progress">
-            <div class="bar"></div>
+    <!-- HEADER -->
+
+    <header>
+      <div class="logo" aria-hidden="true">AI</div>
+
+      <div>
+        <h1>AI ACADEMY PRO</h1>
+        <p class="muted">Personal Learning Dashboard</p>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- INTRODUCTION -->
+
+      <section class="intro">
+        <h2>Панель обучения</h2>
+
+        <p class="muted">
+          Твой путь в мир искусственного интеллекта
+        </p>
+      </section>
+
+      <!-- STATISTICS -->
+
+      <section class="stats" aria-label="Статистика обучения">
+
+        <article class="card stat">
+          <div class="icon" aria-hidden="true">📚</div>
+          <h3>Уроки</h3>
+          <p class="value">15/30</p>
+          <p class="muted">Завершено уроков</p>
+        </article>
+
+        <article class="card stat">
+          <div class="icon" aria-hidden="true">📈</div>
+          <h3>Прогресс</h3>
+          <p class="value">50%</p>
+          <p class="muted">Общий прогресс</p>
+        </article>
+
+        <article class="card stat">
+          <div class="icon" aria-hidden="true">📁</div>
+          <h3>Проекты</h3>
+          <p class="value">2</p>
+          <p class="muted">Практические проекты</p>
+        </article>
+
+        <article class="card stat">
+          <div class="icon" aria-hidden="true">✓</div>
+          <h3>Git &amp; GitHub</h3>
+          <p class="value completed">Completed</p>
+          <p class="muted">Модуль пройден</p>
+        </article>
+
+      </section>
+
+      <!-- LEARNING PROGRESS -->
+
+      <section class="card progress-card"
+               aria-labelledby="progress-title">
+
+        <div class="section-heading">
+          <h2 id="progress-title">Прогресс обучения</h2>
+          <span class="percent">50%</span>
         </div>
-        <p>Прогресс: 47%</p>
-    </div>
 
-    <div class="card">
-        <h2>AI Assistant</h2>
-        <p class="subtitle">
-            Учебный прототип — Demo Mode
+        <div class="progress-track"
+             role="progressbar"
+             aria-label="Прогресс обучения"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="50">
+
+          <div class="progress-fill"></div>
+
+        </div>
+
+        <p class="muted">
+          15 из 30 уроков завершено
         </p>
 
-        <textarea
+      </section>
+
+      <!-- AI ASSISTANT -->
+
+      <section class="card assistant"
+               aria-labelledby="assistant-title">
+
+        <div class="section-heading">
+
+          <h2 id="assistant-title">
+            🤖 AI Assistant
+          </h2>
+
+          <span class="demo">DEMO</span>
+
+        </div>
+
+        <p class="muted">
+          Учебный ассистент. Работает без подключения к AI API.
+        </p>
+
+        <form id="assistant-form">
+
+          <label for="question">Твой вопрос</label>
+
+          <textarea
             id="question"
             placeholder="Напиши свой вопрос..."
-        ></textarea>
+          ></textarea>
 
-        <button onclick="askAI()">
+          <button type="submit">
             Отправить вопрос
-        </button>
+          </button>
 
-        <div id="answer"></div>
-    </div>
+        </form>
 
-    <script>
-        function askAI() {
-            const question = document
-                .getElementById("question")
-                .value.trim();
+        <div id="answer"
+             role="status"
+             aria-live="polite">
+        </div>
 
-            const answer = document
-                .getElementById("answer");
+      </section>
 
-            if (!question) {
-                answer.textContent =
-                    "Пожалуйста, напиши вопрос.";
-                return;
-            }
+    </main>
 
-            answer.textContent =
-                "Твой вопрос: " + question +
-                "\n\nЭто демонстрационный ответ. " +
-                "Настоящий AI API подключим позже.";
-        }
-    </script>
+    <!-- FOOTER -->
+
+    <footer>
+      AI ACADEMY PRO · Learn · Build · Grow
+    </footer>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
+
+  <script>
+
+    function askAI() {
+
+      const question = document
+        .getElementById('question')
+        .value.trim();
+
+      const answer = document.getElementById('answer');
+
+      // Проверка пустого вопроса
+
+      if (!question) {
+
+        answer.textContent =
+          'Пожалуйста, напиши свой вопрос.';
+
+        document.getElementById('question').focus();
+
+        return;
+      }
+
+      // Демонстрационный ответ AI
+
+      answer.textContent =
+        'Твой вопрос: ' + question +
+        '\n\nЭто демонстрационный ответ. ' +
+        'Настоящий AI API подключим позже.';
+    }
+
+    // Отправка без перезагрузки страницы
+
+    document
+      .getElementById('assistant-form')
+      .addEventListener('submit', function (event) {
+
+        event.preventDefault();
+
+        askAI();
+
+      });
+
+    // Скрываем пустой блок ответа при запуске
+    document.getElementById('answer').textContent = '';
+
+  </script>
 
 </body>
 </html>
+
