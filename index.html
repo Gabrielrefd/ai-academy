@@ -328,6 +328,38 @@
       }
     }
 
+
+    /* LESSON MANAGER */
+    .lesson-manager { margin-top: 20px; }
+    .lesson-form { display: flex; gap: 12px; align-items: center; }
+    .lesson-form input {
+      flex: 1; min-width: 0; width: 100%; padding: 13px;
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; font: inherit;
+    }
+    .lesson-form button, .lesson-delete { margin-top: 0; }
+    #lesson-list { list-style: none; padding: 0; margin: 16px 0; }
+    .lesson-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      background: var(--bg); border-radius: 12px; margin-bottom: 8px;
+    }
+    .lesson-item label { display: flex; align-items: center; gap: 12px;
+      flex: 1; min-width: 0; margin: 0; cursor: pointer; }
+    .lesson-item input { width: 22px; height: 22px; flex-shrink: 0;
+      accent-color: var(--accent); }
+    .lesson-name { overflow-wrap: anywhere; min-width: 0; }
+    .lesson-item.is-done .lesson-name { text-decoration: line-through; color: var(--green); }
+    .lesson-delete { background: transparent; color: #ffb4b4;
+      border: 1px solid var(--border); padding: 8px 12px; }
+    .lesson-delete:hover { background: var(--card); }
+    #lesson-fill { width: 0; animation: none; transition: width .3s ease; }
+    #lesson-message, #lesson-storage { color: var(--accent); margin-top: 8px; overflow-wrap: anywhere; }
+    @media (max-width: 520px) {
+      .lesson-form { flex-direction: column; align-items: stretch; }
+      .lesson-item { flex-wrap: wrap; }
+      .lesson-item label { flex-basis: 100%; }
+      .lesson-delete { width: 100%; }
+    }
   </style>
 </head>
 
@@ -417,6 +449,31 @@
           15 из 30 уроков завершено
         </p>
 
+      </section>
+
+      <!-- LESSON MANAGER -->
+      <section class="card lesson-manager" aria-labelledby="lesson-title">
+        <div class="section-heading">
+          <h2 id="lesson-title">📚 Lesson Manager</h2>
+          <span class="percent" id="lesson-percent">0%</span>
+        </div>
+        <div class="progress-track" id="lesson-progress" role="progressbar"
+             aria-label="Прогресс списка уроков" aria-valuemin="0"
+             aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="lesson-fill"></div>
+        </div>
+        <p class="muted" id="lesson-count">0 из 0 уроков завершено</p>
+        <form id="lesson-form">
+          <label for="lesson-input">Название урока</label>
+          <div class="lesson-form">
+            <input id="lesson-input" type="text" maxlength="200" placeholder="Например: JavaScript">
+            <button type="submit">Добавить урок</button>
+          </div>
+        </form>
+        <p id="lesson-message" role="status"></p>
+        <p id="lesson-storage" role="alert"></p>
+        <ul id="lesson-list"></ul>
+        <p class="muted" id="lesson-empty">Пока нет уроков.</p>
       </section>
 
       <!-- AI ASSISTANT -->
@@ -517,6 +574,122 @@
     // Скрываем пустой блок ответа при запуске
     document.getElementById('answer').textContent = '';
 
+
+    // Lesson Manager: отдельная область состояния и ключ хранения.
+    (() => {
+      const KEY = 'ai-academy-pro-v5-lessons';
+      const get = id => document.getElementById(id);
+      const input = get('lesson-input');
+      const list = get('lesson-list');
+      const message = get('lesson-message');
+      const storage = get('lesson-storage');
+      const normalize = value => value.trim().replace(/\s+/g, ' ');
+      const canonical = value => normalize(value).toLowerCase();
+      let lessons = [];
+      let readFailed = false;
+
+      function loadLessons() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw === null) return [];
+          const data = JSON.parse(raw);
+          const names = new Set();
+          if (!Array.isArray(data) || !data.every(item => {
+            if (!item || typeof item.title !== 'string' ||
+                !normalize(item.title) || typeof item.done !== 'boolean') return false;
+            const name = canonical(item.title);
+            if (names.has(name)) return false;
+            names.add(name);
+            return true;
+          })) throw new Error('Invalid lesson data');
+          return data.map(item => ({ title: normalize(item.title), done: item.done }));
+        } catch (error) {
+          readFailed = true;
+          storage.textContent = 'Не удалось прочитать сохранённые уроки. Изменения доступны только до перезагрузки; прежние данные не перезаписываются.';
+          return [];
+        }
+      }
+
+      function saveLessons() {
+        if (readFailed) return;
+        try {
+          localStorage.setItem(KEY, JSON.stringify(lessons));
+          storage.textContent = '';
+        } catch (error) {
+          storage.textContent = 'Не удалось сохранить уроки. Изменения могут исчезнуть после перезагрузки.';
+        }
+      }
+
+      function updateProgress() {
+        const done = lessons.filter(lesson => lesson.done).length;
+        const percent = lessons.length ? Math.round(done / lessons.length * 100) : 0;
+        get('lesson-percent').textContent = percent + '%';
+        get('lesson-fill').style.width = percent + '%';
+        get('lesson-progress').setAttribute('aria-valuenow', String(percent));
+        get('lesson-count').textContent = `${done} из ${lessons.length} уроков завершено`;
+        get('lesson-empty').hidden = lessons.length !== 0;
+      }
+
+      function renderLessons() {
+        list.replaceChildren();
+        lessons.forEach(lesson => {
+          const row = document.createElement('li');
+          row.className = 'lesson-item';
+          row.classList.toggle('is-done', lesson.done);
+          const label = document.createElement('label');
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = lesson.done;
+          const name = document.createElement('span');
+          name.className = 'lesson-name';
+          name.textContent = lesson.title;
+          checkbox.addEventListener('change', () => {
+            lesson.done = checkbox.checked;
+            row.classList.toggle('is-done', lesson.done);
+            message.textContent = '';
+            saveLessons();
+            updateProgress();
+          });
+          label.append(checkbox, name);
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'lesson-delete';
+          remove.textContent = 'Удалить';
+          remove.setAttribute('aria-label', 'Удалить урок: ' + lesson.title);
+          remove.addEventListener('click', () => {
+            if (!window.confirm('Удалить урок «' + lesson.title + '»?')) return;
+            lessons = lessons.filter(item => item !== lesson);
+            saveLessons();
+            renderLessons();
+            message.textContent = 'Урок удалён.';
+            input.focus();
+          });
+          row.append(label, remove);
+          list.append(row);
+        });
+        updateProgress();
+      }
+
+      get('lesson-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const title = normalize(input.value);
+        if (!title) {
+          message.textContent = 'Введите название урока.';
+        } else if (lessons.some(item => canonical(item.title) === canonical(title))) {
+          message.textContent = 'Урок с таким названием уже существует.';
+        } else {
+          lessons.push({ title, done: false });
+          saveLessons();
+          renderLessons();
+          input.value = '';
+          message.textContent = 'Урок добавлен.';
+        }
+        input.focus();
+      });
+
+      lessons = loadLessons();
+      renderLessons();
+    })();
   </script>
 
 </body>
