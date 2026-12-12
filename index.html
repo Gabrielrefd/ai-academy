@@ -360,6 +360,33 @@
       .lesson-item label { flex-basis: 100%; }
       .lesson-delete { width: 100%; }
     }
+  
+    /* PROJECT MANAGER */
+    .project-manager { margin-top: 20px; min-width: 0; }
+    .project-manager input, .project-manager select {
+      width: 100%; min-width: 0; max-width: 100%; padding: 12px;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; font: inherit; min-height: 46px;
+    }
+    .project-form, .project-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .project-form input { flex: 1 1 180px; }
+    .project-manager button { margin: 0; }
+    .project-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .project-stats p, .project-row { background: var(--bg); padding: 12px; border-radius: 12px; overflow-wrap: anywhere; }
+    .project-stats strong { display: block; color: var(--accent); font-size: 24px; }
+    #project-list { list-style: none; padding: 0; margin: 16px 0; }
+    .project-row { margin-bottom: 10px; min-width: 0; }
+    .project-actions { margin-top: 12px; }
+    .project-actions select { flex: 1 1 150px; }
+    .project-delete { background: transparent; color: #ffb4b4; border: 1px solid var(--border); }
+    .project-delete:hover { background: var(--card); }
+    #project-message, #project-storage { color: var(--accent); overflow-wrap: anywhere; margin-top: 8px; }
+    .project-manager [hidden] { display: none; }
+    @media (max-width: 520px) {
+      .project-form, .project-actions { flex-direction: column; align-items: stretch; }
+      .project-form input, .project-actions select { flex: auto; }
+      header > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 
@@ -474,6 +501,34 @@
         <p id="lesson-storage" role="alert"></p>
         <ul id="lesson-list"></ul>
         <p class="muted" id="lesson-empty">Пока нет уроков.</p>
+      </section>
+
+      <!-- PROJECT MANAGER -->
+      <section class="card project-manager" aria-labelledby="project-title">
+        <div class="section-heading"><h2 id="project-title">📁 Project Manager</h2></div>
+        <div class="project-stats" aria-live="polite">
+          <p>Всего проектов <strong id="project-total">0</strong></p>
+          <p>Завершено <strong id="project-completed">0</strong></p>
+        </div>
+        <form id="project-form">
+          <label for="project-input" id="project-label">Название проекта</label>
+          <div class="project-form">
+            <input id="project-input" maxlength="100" placeholder="Например: PROZRENOVE SaaS" aria-describedby="project-message">
+            <button id="project-submit" type="submit">Добавить проект</button>
+            <button id="project-cancel" type="button" hidden>Отмена</button>
+          </div>
+        </form>
+        <p id="project-message" role="status"></p>
+        <p id="project-storage" role="alert"></p>
+        <label for="project-filter">Фильтр по статусу</label>
+        <select id="project-filter">
+          <option value="all">Все проекты</option>
+          <option value="planned">Planned</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <ul id="project-list"></ul>
+        <p class="muted" id="project-empty">Пока нет проектов.</p>
       </section>
 
       <!-- AI ASSISTANT -->
@@ -689,6 +744,142 @@
 
       lessons = loadLessons();
       renderLessons();
+    })();
+  
+    // Project Manager: independent state and persistence.
+    (() => {
+      const KEY = 'ai-academy-pro-v7-projects';
+      const statuses = new Map([['planned','Planned'], ['in_progress','In Progress'], ['completed','Completed']]);
+      const get = id => document.getElementById(id);
+      const input = get('project-input'), list = get('project-list');
+      const message = get('project-message'), storage = get('project-storage');
+      const filter = get('project-filter'), cancel = get('project-cancel');
+      const normalize = value => value.trim().replace(/\s+/g, ' ');
+      const canonical = value => normalize(value).toLowerCase();
+      let projects = [], editingId = null, readFailed = false;
+
+      function loadProjects() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw === null) return [];
+          const data = JSON.parse(raw), ids = new Set(), names = new Set();
+          if (!Array.isArray(data)) throw new Error('Invalid projects');
+          return data.map(p => {
+            if (!p || typeof p.id !== 'string' || !p.id.trim() || ids.has(p.id) ||
+                typeof p.title !== 'string' || !normalize(p.title) || normalize(p.title).length > 100 ||
+                names.has(canonical(p.title)) || !statuses.has(p.status) ||
+                typeof p.createdAt !== 'string' || !Number.isFinite(Date.parse(p.createdAt))) {
+              throw new Error('Invalid project');
+            }
+            ids.add(p.id); names.add(canonical(p.title));
+            return { id: p.id, title: normalize(p.title), status: p.status, createdAt: p.createdAt };
+          });
+        } catch (error) {
+          readFailed = true;
+          storage.textContent = 'Не удалось загрузить проекты. Изменения временные; прежние данные не перезаписываются.';
+          return [];
+        }
+      }
+      function saveProjects() {
+        if (readFailed) return false;
+        try {
+          localStorage.setItem(KEY, JSON.stringify(projects));
+          storage.textContent = '';
+          return true;
+        } catch (error) {
+          storage.textContent = 'Не удалось сохранить проекты. Изменения могут исчезнуть после перезагрузки.';
+          return false;
+        }
+      }
+      function report(text) {
+        message.textContent = text + (saveProjects() ? ' Сохранено.' : ' Только в памяти.');
+      }
+      function createId() {
+        let id;
+        do {
+          id = typeof globalThis.crypto?.randomUUID === 'function' ? globalThis.crypto.randomUUID() :
+            'project-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+        } while (projects.some(p => p.id === id));
+        return id;
+      }
+      function validateTitle(value) {
+        const title = normalize(value);
+        if (!title) return 'Введите название проекта.';
+        if (title.length > 100) return 'Максимум 100 символов.';
+        if (projects.some(p => p.id !== editingId && canonical(p.title) === canonical(title))) return 'Проект с таким названием уже существует.';
+        return '';
+      }
+      function resetEditor() {
+        editingId = null; input.value = ''; input.removeAttribute('aria-invalid');
+        get('project-label').textContent = 'Название проекта';
+        get('project-submit').textContent = 'Добавить проект'; cancel.hidden = true;
+      }
+      function startEdit(project) {
+        editingId = project.id; input.value = project.title;
+        input.removeAttribute('aria-invalid'); message.textContent = '';
+        get('project-label').textContent = 'Новое название проекта';
+        get('project-submit').textContent = 'Сохранить название'; cancel.hidden = false;
+        input.focus(); input.select();
+      }
+      function updateStatistics() {
+        get('project-total').textContent = String(projects.length);
+        get('project-completed').textContent = String(projects.filter(p => p.status === 'completed').length);
+      }
+      function renderProjects() {
+        list.replaceChildren();
+        const visible = projects.filter(p => filter.value === 'all' || p.status === filter.value);
+        for (const project of visible) {
+          const row = document.createElement('li'); row.className = 'project-row';
+          const title = document.createElement('h3'); title.textContent = project.title;
+          const actions = document.createElement('div'); actions.className = 'project-actions';
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', 'Статус проекта: ' + project.title);
+          for (const [value, label] of statuses) {
+            const option = document.createElement('option'); option.value = value; option.textContent = label; select.append(option);
+          }
+          select.value = project.status;
+          select.addEventListener('change', () => {
+            if (!statuses.has(select.value)) return;
+            project.status = select.value; report('Статус изменён.');
+            if (filter.value !== 'all' && filter.value !== project.status) { renderProjects(); filter.focus(); }
+            else updateStatistics();
+          });
+          const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Редактировать';
+          edit.setAttribute('aria-label', 'Редактировать проект: ' + project.title);
+          edit.addEventListener('click', () => startEdit(project));
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'project-delete'; remove.textContent = 'Удалить';
+          remove.setAttribute('aria-label', 'Удалить проект: ' + project.title);
+          remove.addEventListener('click', () => {
+            if (!window.confirm('Удалить проект «' + project.title + '»?')) return;
+            projects = projects.filter(p => p.id !== project.id);
+            if (editingId === project.id) resetEditor();
+            report('Проект удалён.'); renderProjects(); input.focus();
+          });
+          actions.append(select, edit, remove); row.append(title, actions); list.append(row);
+        }
+        get('project-empty').hidden = visible.length > 0;
+        get('project-empty').textContent = projects.length ? 'Нет проектов с выбранным статусом.' : 'Пока нет проектов.';
+        updateStatistics();
+      }
+      get('project-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const error = validateTitle(input.value);
+        if (error) { message.textContent = error; input.setAttribute('aria-invalid','true'); input.focus(); return; }
+        const title = normalize(input.value);
+        if (editingId !== null) {
+          const project = projects.find(p => p.id === editingId);
+          if (!project) { resetEditor(); message.textContent = 'Проект не найден.'; return; }
+          project.title = title; report('Название изменено.');
+        } else {
+          projects.push({ id: createId(), title, status: 'planned', createdAt: new Date().toISOString() });
+          filter.value = 'all'; report('Проект добавлен.');
+        }
+        resetEditor(); renderProjects(); input.focus();
+      });
+      cancel.addEventListener('click', () => { resetEditor(); message.textContent = 'Редактирование отменено.'; input.focus(); });
+      input.addEventListener('keydown', event => { if (event.key === 'Escape' && editingId !== null) { event.preventDefault(); cancel.click(); } });
+      filter.addEventListener('change', renderProjects);
+      projects = loadProjects(); renderProjects();
     })();
   </script>
 
